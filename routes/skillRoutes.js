@@ -1,27 +1,18 @@
 const express = require('express');
 const router = express.Router();
 
-const getUserSkills = (req, res) => {
-  res.json({ message: 'Get user skills endpoint', userId: req.params.userId });
-};
+// Import controller functions (make sure they exist)
+const {
+  getUserSkills,
+  createSkill,
+  updateSkill,
+  deleteSkill
+} = require('../controllers/skillController');
 
-const createSkill = (req, res) => {
-  res.status(201).json({ message: 'Create skill endpoint' });
-};
+// Import middleware
+const { protect } = require('../middleware/auth');
 
-const updateSkill = (req, res) => {
-  res.json({ message: 'Update skill endpoint', skillId: req.params.id });
-};
-
-const deleteSkill = (req, res) => {
-  res.json({ message: 'Delete skill endpoint', skillId: req.params.id });
-};
-
-const protect = (req, res, next) => {
-  req.user = { id: 1 };
-  next();
-};
-
+// Routes
 router.get('/:userId', getUserSkills);
 router.post('/', protect, createSkill);
 router.put('/:id', protect, updateSkill);

@@ -42,7 +42,7 @@ app.use('/api/messages', messageRoutes);
 app.get('/', (req, res) => {
   res.json({
     success: true,
-    message: 'Portfolio API is running',
+    message: 'Portfolio API is running with JWT Authentication',
     endpoints: {
       auth: '/api/auth',
       users: '/api/users',
@@ -54,7 +54,7 @@ app.get('/', (req, res) => {
   });
 });
 
-// HEALTH CHECK ENDPOINT - ADD THIS
+// Health check
 app.get('/api/health', async (req, res) => {
   try {
     const { sequelize } = require('./config/db');
@@ -63,16 +63,13 @@ app.get('/api/health', async (req, res) => {
       status: 'healthy',
       database: 'connected',
       uptime: process.uptime(),
-      timestamp: new Date().toISOString(),
-      memory: (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2) + ' MB',
-      environment: process.env.NODE_ENV || 'development'
+      timestamp: new Date().toISOString()
     });
   } catch (error) {
     res.status(500).json({
       status: 'unhealthy',
       database: 'disconnected',
-      error: error.message,
-      timestamp: new Date().toISOString()
+      error: error.message
     });
   }
 });
@@ -87,7 +84,7 @@ app.use((req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-const server = app.listen(PORT, () => {
+app.listen(PORT, () => {
   console.log(`✅ Server running on port ${PORT}`);
-  console.log(`📍 Health check: http://localhost:${PORT}/api/health`);
+  console.log(`📍 http://localhost:${PORT}`);
 });

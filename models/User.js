@@ -12,7 +12,7 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING,
     allowNull: false,
     validate: {
-      notEmpty: true
+      len: [2, 100]
     }
   },
   email: {
@@ -32,7 +32,7 @@ const User = sequelize.define('User', {
   },
   profile_photo: {
     type: DataTypes.STRING,
-    defaultValue: 'default-profile.jpg'
+    defaultValue: 'default-profile.png'
   },
   bio: {
     type: DataTypes.TEXT,
@@ -52,28 +52,26 @@ const User = sequelize.define('User', {
   }
 }, {
   tableName: 'users',
-  timestamps: true,
-  createdAt: 'created_at',
-  updatedAt: 'updated_at',
+  timestamps: false,
   hooks: {
+    // Hash password before creating user
     beforeCreate: async (user) => {
       if (user.password) {
-        const salt = await bcrypt.genSalt(10);
-        user.password = await bcrypt.hash(user.password, salt);
+        user.password = await bcrypt.hash(user.password, 10);
       }
     },
+    // Hash password before updating if changed
     beforeUpdate: async (user) => {
       if (user.changed('password')) {
-        const salt = await bcrypt.genSalt(10);
-        user.password = await bcrypt.hash(user.password, salt);
+        user.password = await bcrypt.hash(user.password, 10);
       }
     }
   }
 });
 
-// Instance method to check password
-User.prototype.matchPassword = async function(enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
+// Method to compare password for login
+User.prototype.comparePassword = async function(password) {
+  return await bcrypt.compare(password, this.password);
 };
 
 module.exports = User;
